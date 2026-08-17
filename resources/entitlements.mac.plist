@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Разрешения для защищённой среды выполнения (hardened runtime).
+
+  Electron собирает JavaScript в машинный код на ходу, поэтому ему нужны
+  allow-jit и allow-unsigned-executable-memory: без них приложение с
+  включённым hardened runtime падает на старте. Ничего больше здесь не
+  разрешается – ни доступа к сети, ни к камере, ни к адресной книге.
+-->
+<plist version="1.0">
+  <dict>
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+  </dict>
+</plist>

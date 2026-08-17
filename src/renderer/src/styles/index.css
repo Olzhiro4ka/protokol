@@ -1,0 +1,131 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  /*
+   * Масштаб интерфейса. Через zoom на корневом элементе окна, а не через
+   * webFrame.setZoomFactor: тот меняет масштаб всего процесса, включая
+   * скрытое окно печати, и документ уезжает в PDF вместе с интерфейсом.
+   * Здесь же масштаб – обычное свойство разметки: границы остаются
+   * границами, а лист печатается в своём размере.
+   */
+  html {
+    zoom: var(--ui-scale);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 18px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Числа в таблицах и счётчиках выравниваются по разрядам. */
+  table,
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Фокус виден всегда и не сдвигает разметку. */
+  :focus-visible {
+    outline: var(--focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Приложение – не веб-страница: текст интерфейса не выделяется мышью. */
+  body {
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  [contenteditable='true'],
+  .selectable {
+    user-select: text;
+  }
+}
+
+@layer base {
+  /*
+   * Окно печати. Приложение живёт в окне без прокрутки, а документу нужен
+   * обычный поток: иначе в PDF попадёт только первый экран. Страницы уже
+   * нарезаны с полями, поэтому у самого листа полей нет.
+   */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html[data-print='1'],
+  html[data-print='1'] body,
+  html[data-print='1'] #root {
+    height: auto;
+    overflow: visible;
+    background: var(--paper);
+  }
+
+  .print-page {
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+  }
+}
+
+@layer components {
+  .scroll-y {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /*
+     * Место под полосу прокрутки занято всегда. Иначе при появлении полосы
+     * содержимое дёргается влево на её ширину, а в таблицах шапка перестаёт
+     * совпадать со столбцами строк.
+     */
+    scrollbar-gutter: stable;
+  }
+
+  .scroll-y::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .scroll-y::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+  }
+
+  .scroll-y::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}

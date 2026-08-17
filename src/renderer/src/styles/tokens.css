@@ -1,0 +1,288 @@
+/*
+ * Токены оформления. Источник – design-tokens.md в корне репозитория.
+ * Значения перенесены без изменений. Менять их здесь нельзя:
+ * сначала правится design-tokens.md, потом этот файл.
+ *
+ * Тема переключается заменой набора переменных на корневом элементе,
+ * ничего, кроме переменных, при переключении не меняется.
+ */
+
+/* 1. Цвет – светлая тема */
+:root[data-theme='light'] {
+  --bg: #e7e9e4; /* рабочая область окна */
+  --surface: #f2f3ef; /* панели, шапки, боковая колонка */
+  --surface-2: #e4e6e0; /* поле подшивки, заголовки таблиц, выбранная строка меню */
+  --paper: #fdfdfb; /* поля ввода, карточки, лист документа */
+  --line: #d3d6cf; /* обычная граница, разделитель строк */
+  --line-strong: #b7bcb2; /* граница поля ввода, граница таблицы */
+  --ink: #191c18; /* основной текст */
+  --ink-2: #4e544b; /* вторичный текст */
+  --ink-3: #7e857a; /* подписи полей, служебные подсказки */
+  --accent: #4a3e9e; /* служебный акцент: фокус, основная кнопка, ссылки */
+  --accent-soft: #e4e1f4; /* фон выделенной строки, фон панели разбора */
+  --on-accent: #ffffff; /* текст на акцентной заливке */
+  --hl: #ffe066; /* выделение маркером в тексте протокола */
+
+  /* 3. Статусы поручений – светлая */
+  --st-new: #5f6b72; /* новое */
+  --st-progress: #0a6bc4; /* в работе */
+  --st-done: #0e8a4f; /* выполнено */
+  --st-cancel: #98a092; /* отменено */
+  --st-overdue: #d32e1e; /* просрочено: цвет даты и текста «просрочено N дн.» */
+  --st-overdue-soft: #fbddd8; /* подложка под датой */
+
+  /* 4. Восемь цветов меток – светлая */
+  --l1: #dc3a20; /* алый */
+  --l2: #c68a00; /* янтарный */
+  --l3: #6ba300; /* лаймовый */
+  --l4: #00915f; /* изумрудный */
+  --l5: #0090ae; /* морской */
+  --l6: #2e5be8; /* индиго */
+  --l7: #8e3fd4; /* сливовый */
+  --l8: #d01a75; /* маджента */
+
+  --shadow-alpha: 0.18;
+}
+
+/* 2. Цвет – тёмная тема */
+:root[data-theme='dark'] {
+  --bg: #15181a;
+  --surface: #1c2022;
+  --surface-2: #252a2c;
+  --paper: #1e2224;
+  --line: #31373a;
+  --line-strong: #4a5255;
+  --ink: #e9ece7;
+  --ink-2: #aab2a9;
+  --ink-3: #79837a;
+  --accent: #a99bff;
+  --accent-soft: #2b2748;
+  --on-accent: #14121f; /* на светло-фиолетовой заливке текст тёмный */
+  --hl: #8a6d12;
+
+  /* 3. Статусы поручений – тёмная */
+  --st-new: #9aa6ae;
+  --st-progress: #56b6ff;
+  --st-done: #46d08a;
+  --st-cancel: #5a6265;
+  --st-overdue: #ff8a73;
+  --st-overdue-soft: #4a2620;
+
+  /* 4. Восемь цветов меток – тёмная */
+  --l1: #ff8a66;
+  --l2: #f5c245;
+  --l3: #b6e05a;
+  --l4: #4ed9a0;
+  --l5: #45cbe8;
+  --l6: #7fa2ff;
+  --l7: #c79bff;
+  --l8: #ff7fb8;
+
+  --shadow-alpha: 0.5; /* «в тёмной теме те же тени с альфой 0.5» */
+}
+
+:root {
+  /* 5. Типографика */
+  --font-ui: 'Golos Text', 'Segoe UI', sans-serif; /* списки, формы, фильтры */
+  /*
+   * Лист протокола, предпросмотр, выписки и PDF. Times New Roman есть не на
+   * всех системах: за ним идут метрически совместимые замены Linux и macOS,
+   * и только потом общий serif. Без этой цепочки лист на чужой машине
+   * набирается другим шрифтом и расходится с Word-версией по ширине строки.
+   */
+  --font-doc:
+    'PT Serif', 'Times New Roman', 'Liberation Serif', 'Nimbus Roman', 'Tinos', Times,
+    'DejaVu Serif', serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace; /* номера, даты, пути, горячие клавиши */
+
+  /* 6. Сетка и отступы – шаг 4 px */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --rail: 28px; /* поле подшивки в окне */
+  --sidebar: 212px; /* боковая колонка */
+  --panel: 328px; /* правая панель просмотра и меток */
+  --panel-editor: 284px;
+  --topbar: 52px; /* шапка экрана */
+  --filterbar: 44px; /* полоса фильтров */
+  --sheet: 760px; /* лист документа */
+  --page-pad: 20px; /* поля рабочей области */
+  --doc-gap: 16px; /* просвет между страницами предпросмотра */
+
+  /*
+   * Лист документа. Ширина, поля и кегль берутся из настроек выгрузки в
+   * миллиметрах и пунктах, здесь только то, что от настроек не зависит.
+   */
+  --doc-line: 1.25; /* интерлиньяж листа: одинарный, как в Word */
+
+  /* 7. Высоты элементов */
+  --row-table: 40px; /* строка таблицы протоколов */
+  --row-table-dense: 32px; /* строка таблицы поручений, режим 200 строк */
+  --row-list: 52px; /* строка списка поручений и людей */
+  --row-nav: 30px; /* пункт бокового меню */
+  --head-row: 32px; /* шапка таблицы */
+  --control: 32px; /* поле ввода, вторичная кнопка */
+  --control-sm: 28px; /* фильтр-чип, кнопка в панели */
+  --button: 32px; /* основная кнопка; 34–36 px в правой панели и пустом состоянии */
+  --chip: 26px; /* чип участника */
+  --head-panel: 34px; /* шапка панели, карточки вопроса, блока участников */
+  --head-section: 38px; /* шапка секции на экране «Сегодня» */
+  --seg: 30px; /* сегментированный переключатель вида */
+  --row-suggest: 34px; /* строка списка подсказки */
+  --row-pick: 38px; /* строка подстановки человека: фамилия и должность */
+  --row-palette: 44px; /* строка запроса командной палитры */
+
+  /* 8. Радиусы – скруглений в интерфейсе нет */
+  --radius-0: 0;
+  --radius-round: 50%; /* только отверстия пробивки и точки статуса */
+
+  /* 9. Границы и тени */
+  --border: 1px solid var(--line);
+  --border-strong: 1px solid var(--line-strong);
+  --stripe: 3px; /* полоса метки или статуса слева от строки */
+  --shadow-pop: 0 6px 16px rgba(0, 0, 0, var(--shadow-alpha)); /* автоподстановка, заметка */
+  --shadow-drag: 0 10px 22px rgba(0, 0, 0, var(--shadow-alpha)); /* перетаскиваемая карточка */
+  --shadow-sheet: 0 2px 10px rgba(0, 0, 0, calc(var(--shadow-alpha) * 0.4)); /* лист документа */
+
+  /* Затемнение под модальным окном: экран под ним виден, но не активен. */
+  --overlay: rgba(0, 0, 0, calc(var(--shadow-alpha) * 2));
+
+  /* 10. Фокус и состояния */
+  --focus: 2px solid var(--accent); /* рамка вместо 1px, без сдвига разметки */
+  --focus-offset: 0; /* поля ввода */
+  --focus-ring-offset: 2px; /* строки таблицы, чипы, образцы цвета */
+}
+
+/*
+ * 11. Масштаб интерфейса. Значение ставится из настроек и применяется к
+ * корневому элементу окна: так же, как масштаб страницы в браузере, но
+ * только к окну приложения. Окно печати остаётся на единице – документ
+ * печатается в своём размере при любом масштабе интерфейса.
+ */
+:root {
+  --ui-scale: 1;
+}
+
+/*
+ * Компактная плотность. Меняются только значения токенов: ни один компонент
+ * о плотности не знает и своих размеров не считает.
+ */
+:root[data-density='compact'] {
+  --sp-3: 10px;
+  --sp-4: 12px;
+  --sp-5: 14px;
+  --sp-6: 18px;
+  --sp-8: 24px;
+  --page-pad: 12px;
+
+  --topbar: 44px;
+  --filterbar: 38px;
+  --row-table: 32px;
+  --row-table-dense: 28px;
+  --row-list: 44px;
+  --row-nav: 26px;
+  --head-row: 28px;
+  --control: 28px;
+  --control-sm: 24px;
+  --button: 28px;
+  --chip: 24px;
+  --head-panel: 30px;
+  --head-section: 32px;
+  --seg: 26px;
+  --row-suggest: 30px;
+  --row-pick: 32px;
+  --row-palette: 38px;
+}
+
+/*
+ * Повышенная контрастность – отдельный набор значений, а не фильтр поверх
+ * готовой картинки: фильтр портит цвета меток и статусов, а здесь они
+ * остаются различимыми.
+ */
+:root[data-contrast='high'][data-theme='light'] {
+  --bg: #ffffff;
+  --surface: #f4f5f2;
+  --surface-2: #e5e7e1;
+  --paper: #ffffff;
+  --line: #8d938a;
+  --line-strong: #3f453d;
+  --ink: #000000;
+  --ink-2: #1d211b;
+  --ink-3: #3c4239;
+  --accent: #2a1f7a;
+  --accent-soft: #d8d4f0;
+  --hl: #ffd400;
+
+  --st-new: #3c464c;
+  --st-progress: #05539b;
+  --st-done: #076638;
+  --st-cancel: #4d5449;
+  --st-overdue: #a81709;
+  --st-overdue-soft: #ffd9d3;
+
+  --shadow-alpha: 0.3;
+}
+
+:root[data-contrast='high'][data-theme='dark'] {
+  --bg: #000000;
+  --surface: #14181a;
+  --surface-2: #1f2426;
+  --paper: #101314;
+  --line: #5b6467;
+  --line-strong: #8b9599;
+  --ink: #ffffff;
+  --ink-2: #d7ddd6;
+  --ink-3: #aab3ab;
+  --accent: #c4b8ff;
+  --accent-soft: #322c58;
+  --hl: #b08b0f;
+
+  --st-new: #c3ccd2;
+  --st-progress: #8ccdff;
+  --st-done: #6ee6a8;
+  --st-cancel: #8b9295;
+  --st-overdue: #ffab98;
+  --st-overdue-soft: #5e2f26;
+
+  --shadow-alpha: 0.7;
+}
+
+/*
+ * Мягкие заливки чипов. Отдельных значений на каждый цвет нет: заливка
+ * считается подмешиванием цвета в бумагу, поэтому она сама следует за темой
+ * и не разъезжается с основным цветом при правке палитры.
+ */
+:root {
+  --tint-chip: 16%;
+
+  --l1-soft: color-mix(in srgb, var(--l1) var(--tint-chip), var(--paper));
+  --l2-soft: color-mix(in srgb, var(--l2) var(--tint-chip), var(--paper));
+  --l3-soft: color-mix(in srgb, var(--l3) var(--tint-chip), var(--paper));
+  --l4-soft: color-mix(in srgb, var(--l4) var(--tint-chip), var(--paper));
+  --l5-soft: color-mix(in srgb, var(--l5) var(--tint-chip), var(--paper));
+  --l6-soft: color-mix(in srgb, var(--l6) var(--tint-chip), var(--paper));
+  --l7-soft: color-mix(in srgb, var(--l7) var(--tint-chip), var(--paper));
+  --l8-soft: color-mix(in srgb, var(--l8) var(--tint-chip), var(--paper));
+
+  --st-new-soft: color-mix(in srgb, var(--st-new) var(--tint-chip), var(--paper));
+  --st-progress-soft: color-mix(in srgb, var(--st-progress) var(--tint-chip), var(--paper));
+  --st-done-soft: color-mix(in srgb, var(--st-done) var(--tint-chip), var(--paper));
+  --st-cancel-soft: color-mix(in srgb, var(--st-cancel) var(--tint-chip), var(--paper));
+}
+
+/*
+ * Короткие псевдонимы статусов. Макеты интерфейса используют имена без
+ * префикса st-, поэтому оба набора указывают на одни и те же значения.
+ */
+:root {
+  --new: var(--st-new);
+  --progress: var(--st-progress);
+  --done: var(--st-done);
+  --cancel: var(--st-cancel);
+  --overdue: var(--st-overdue);
+  --overdue-soft: var(--st-overdue-soft);
+}

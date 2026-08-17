@@ -1,0 +1,103 @@
+appId: ru.protokol.desktop
+productName: Протокол
+copyright: Протокол
+
+directories:
+  buildResources: resources
+  output: release
+
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+
+# better-sqlite3 нативный, поэтому распакован рядом с приложением,
+# а не запечатан в asar: из архива его загрузить нельзя.
+asar: true
+asarUnpack:
+  - node_modules/better-sqlite3/**
+
+# Никаких автообновлений: приложение офлайн, обновление – это новая папка.
+publish: null
+
+# После подписи: ad-hoc подпись, если сертификата нет, и следом нотаризация,
+# если есть секреты. Без сертификата и без секретов сборка идёт дальше и пишет
+# предупреждение, а не падает.
+afterSign: scripts/mac-after-sign.js
+
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Протокол
+  # Файл лежит в подпапке намеренно. Из корня buildResources его подхватил бы
+  # и сборщик DMG, а он кодирует текст в mac_cyrillic и спотыкается о BOM,
+  # без которого, в свою очередь, NSIS не опознаёт UTF-8.
+  license: resources/nsis/license_ru.txt
+  # Имена файлов латиницей: кириллицу в имени портит часть браузеров при
+  # скачивании, и она же мешает подписи и проверке контрольных сумм.
+  artifactName: Protokol-Setup-${version}.${ext}
+
+portable:
+  artifactName: Protokol-Portable-${version}.${ext}
+
+mac:
+  icon: resources/icon.icns
+  category: public.app-category.productivity
+  # Две отдельные сборки вместо universal: universal весит вдвое и не даёт
+  # ничего, кроме одного файла на две архитектуры.
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: resources/entitlements.mac.plist
+  entitlementsInherit: resources/entitlements.mac.plist
+  # Сеть приложению не нужна ни в каком виде.
+  extendInfo:
+    NSHumanReadableCopyright: Протокол
+
+dmg:
+  artifactName: Protokol-${version}-${arch}.${ext}
+  # Кроме приложения в образ кладутся установщик и краткая инструкция. Причина:
+  # без сертификата Apple macOS ставит на скачанную сборку карантин и не даёт
+  # открыть её двойным щелчком. Установщик копирует программу в «Приложения» и
+  # снимает карантин, после чего приложение ведёт себя как обычное.
+  # Свой фон вместо шаблонного со стрелкой: перетаскивание тут не главный путь.
+  # Цвет – светлый --surface из tokens.css, окно Finder тему не поддерживает.
+  backgroundColor: '#f2f3ef'
+  window:
+    width: 620
+    height: 440
+  contents:
+    # Запись без path – само приложение, так это устроено в electron-builder.
+    - x: 160
+      y: 160
+      type: file
+    - x: 460
+      y: 160
+      type: link
+      path: /Applications
+    - x: 160
+      y: 320
+      type: file
+      path: resources/mac/Установить Протокол.command
+    - x: 460
+      y: 320
+      type: file
+      path: resources/mac/Как установить.txt
+
+linux:
+  icon: resources/icon.png
+  category: Office
+  target:
+    - AppImage

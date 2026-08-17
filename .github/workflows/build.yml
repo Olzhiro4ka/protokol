@@ -1,0 +1,118 @@
+# Сборка установщиков. На обычных ветках ничего не публикует: готовые файлы
+# остаются артефактами запуска, скачивает их человек сам.
+#
+# На тег вида v1.0.0 добавляется выпуск: те же файлы плюс контрольные суммы
+# складываются в черновик релиза на GitHub. Черновик, а не готовый релиз –
+# опубликовать его должен человек, посмотрев на файлы.
+#
+# Автообновления в приложении нет и не будет: обновление – это новая папка.
+name: Сборка
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Проверка
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      # Electron без экрана не стартует, поэтому e2e идут под xvfb.
+      - run: xvfb-run --auto-servernum npm run test:e2e
+
+  windows:
+    name: Windows
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run build:win
+        env:
+          # Без сертификата сборка идёт без подписи и пишет предупреждение.
+          CSC_LINK: ${{ secrets.WINDOWS_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: protokol-windows
+          path: |
+            release/*.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS
+    needs: check
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run build:mac
+        env:
+          # Тот же принцип: нет секретов – нет подписи и нотаризации,
+          # но сборка доходит до конца.
+          CSC_LINK: ${{ secrets.MAC_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: protokol-macos
+          path: |
+            release/*.dmg
+          if-no-files-found: error
+
+  release:
+    name: Выпуск
+    # Только по тегу: обычная ветка релиз не создаёт.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: downloaded
+      # Артефакты приезжают по папкам, а суммы считаются по одной папке.
+      - name: Собрать файлы в release
+        run: |
+          mkdir -p release
+          find downloaded -type f \( -name '*.exe' -o -name '*.dmg' \) -exec cp {} release/ \;
+          ls -lh release
+      - run: node scripts/checksums.js
+      - name: Черновик релиза
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --draft \
+            --title "Протокол ${GITHUB_REF_NAME}" \
+            --notes "Установщики для Windows и macOS. Контрольные суммы в SHA256SUMS.txt." \
+            release/*

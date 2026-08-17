@@ -1,0 +1,9 @@
+out
+dist
+node_modules
+data
+resources
+package-lock.json
+Протокол_ интерфейс и документ
+CLAUDE.md
+design-tokens.md
