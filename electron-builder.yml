@@ -15,15 +15,18 @@ files:
 # а не запечатан в asar: из архива его загрузить нельзя.
 asar: true
 asarUnpack:
-  - node_modules/better-sqlite3/**
+  - node_modules/better-sqlite3/prebuilds/*.node
+npmRebuild: false
 
 # Никаких автообновлений: приложение офлайн, обновление – это новая папка.
 publish: null
 
-# После подписи: ad-hoc подпись, если сертификата нет, и следом нотаризация,
-# если есть секреты. Без сертификата и без секретов сборка идёт дальше и пишет
-# предупреждение, а не падает.
-afterSign: scripts/mac-after-sign.js
+# Ad-hoc подпись, если сертификата нет: afterPack вызывается всегда, а afterSign
+# только после настоящей подписи. Нотаризация - на afterSign, ей неподписанное
+# приложение и не нужно. Без сертификата и без секретов сборка идёт дальше и
+# пишет предупреждение, а не падает.
+afterPack: scripts/mac-after-pack.js
+afterSign: scripts/notarize.js
 
 win:
   icon: resources/icon.ico

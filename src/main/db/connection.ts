@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { MIGRATIONS } from './migrations'
 
@@ -8,29 +7,12 @@ export type Db = Database.Database
 export const DB_FILE_NAME = 'base.db'
 
 /**
- * better-sqlite3 – нативный модуль, и у Electron с системным node разный ABI.
- * Скрипт scripts/rebuild-native.js собирает обе версии: приложение берёт
- * build/Release, а тесты и заполнение базы под node – build/Release-node.
- */
-function nativeBinding(): string | undefined {
-  if (process.versions.electron) return undefined
-  try {
-    const moduleDir = dirname(require.resolve('better-sqlite3/package.json'))
-    const candidate = join(moduleDir, 'build', 'Release-node', 'better_sqlite3.node')
-    return existsSync(candidate) ? candidate : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/**
  * Открывает базу в папке данных и доводит её схему до последней версии.
  * PRAGMA выставляются при каждом открытии соединения, а не один раз при
  * создании файла: WAL и внешние ключи – свойства соединения.
  */
 export function openDatabase(dataDir: string): Db {
-  const binding = nativeBinding()
-  const db = new Database(join(dataDir, DB_FILE_NAME), binding ? { nativeBinding: binding } : {})
+  const db = new Database(join(dataDir, DB_FILE_NAME))
 
   db.pragma('journal_mode = WAL')
   db.pragma('foreign_keys = ON')

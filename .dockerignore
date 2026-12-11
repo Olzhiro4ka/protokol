@@ -1,0 +1,15 @@
+**
+!package.json
+!package-lock.json
+!*.ts
+!*.json
+!*.mjs
+!*.cjs
+!.prettierignore
+!.prettierrc.json
+!scripts
+!scripts/**
+!src
+!src/**
+!tests
+!tests/**

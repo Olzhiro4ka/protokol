@@ -10,7 +10,7 @@
 итоговый документ выгружается в Word, отправляет его человек сам.
 Стек
 Слой	Решение
-Оболочка	Electron 33+
+Оболочка	Electron 45
 UI	React 18 + TypeScript 5 + Vite
 Сборка приложения	electron-vite
 Стили	Tailwind CSS + CSS-переменные из design-tokens.md
@@ -23,7 +23,7 @@ Word	библиотека docx
 Упаковка	electron-builder
 Команды
 bash
-npm install          # установка, включая пересборку better-sqlite3 под Electron
+npm ci          # установка из lock-файла, Node.js 22.14+ или 24+
 npm run dev          # запуск в режиме разработки с горячей перезагрузкой
 npm run seed         # заполнить базу демонстрационными данными (11 протоколов)
 npm run reset        # удалить папку data и начать с нуля

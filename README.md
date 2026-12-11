@@ -4,9 +4,10 @@
 ведения их истории и контроля поручений.
 
 Работает полностью офлайн. Ни одного сетевого запроса в рантайме, никакого ИИ,
-никаких внешних сервисов, телеметрии и автообновлений. Все данные лежат в папке
-рядом с исполняемым файлом: приложение переносится копированием папки.
-Готовый документ выгружается в Word, отправляет его человек сам.
+никаких внешних сервисов, телеметрии и автообновлений. База и вложения хранятся
+на компьютере в папке, которую можно выбрать в настройках. В переносимой версии
+по умолчанию используется папка рядом с исполняемым файлом. Готовый документ
+можно выгрузить в Word или PDF.
 
 ## Что умеет
 
@@ -291,18 +292,25 @@ macOS без Times New Roman лист набирается PT Serif.
 
 ## Установка и запуск
 
+Готовые сборки доступны для Windows x64 и macOS 13 и новее
+(Apple Silicon и Intel). Для запуска из исходников нужен Node.js 22.14+ из
+ветки 22 или Node.js 24 и новее.
+
 ```bash
-npm install          # установка, включая пересборку better-sqlite3 под Electron
+npm ci               # установка зависимостей по lock-файлу
 npm run dev          # запуск в режиме разработки с горячей перезагрузкой
 npm run seed         # заполнить базу демонстрационными данными (11 протоколов)
 npm run reset        # удалить папку data и начать с нуля
 ```
 
-Быстрый прогон вручную:
+Для пробного запуска в отдельной папке на macOS или Linux:
 
 ```bash
-npm run reset && npm run seed && npm run dev
+PROTOKOL_DATA_DIR="$(mktemp -d)" npm run dev
 ```
+
+В мастере первого запуска выберите «Загрузить демонстрационные данные».
+На Windows новый каталог для проверки можно указать в мастере.
 
 ## Команды
 
@@ -317,7 +325,6 @@ npm run reset && npm run seed && npm run dev
 | `npm run test:e2e` | e2e-тесты Playwright на собранном приложении |
 | `npm run check` | всё вместе, использовать перед сдачей этапа |
 | `npm run icons` | нарисовать иконки приложения (png, ico, icns) |
-| `npm run rebuild` | пересобрать better-sqlite3 под node и под Electron |
 | `npm run build:win` | NSIS-установщик и переносимый exe |
 | `npm run build:mac` | два DMG: arm64 и x64 |
 | `npm run build:mac:arm64` | только DMG под arm64, для Apple Silicon |
@@ -418,9 +425,9 @@ Renderer ничего не знает ни о SQLite, ни о файловой �
 
 ```bash
 npm run icons        # иконки рисуются офлайн, ничего не скачивается
-npm run build:win    # Protokol-Setup-1.0.0.exe и Protokol-Portable-1.0.0.exe
-npm run build:mac    # Protokol-1.0.0-arm64.dmg и Protokol-1.0.0-x64.dmg
-npm run build:mac:arm64  # только Protokol-1.0.0-arm64.dmg, для Apple Silicon
+npm run build:win    # Protokol-Setup-1.0.1.exe и Protokol-Portable-1.0.1.exe
+npm run build:mac    # Protokol-1.0.1-arm64.dmg и Protokol-1.0.1-x64.dmg
+npm run build:mac:arm64  # только Protokol-1.0.1-arm64.dmg, для Apple Silicon
 npm run build:all    # то и другое там, где доступны обе цели
 npm run checksums    # release/SHA256SUMS.txt по готовым файлам
 npm run release      # build:all и следом checksums
@@ -446,7 +453,7 @@ Electron нужны `allow-jit` и `allow-unsigned-executable-memory`, боль�
 предупреждением в выводе. Это обычный случай — локальная сборка, сборка в
 форке, сборка для проверки.
 
-Когда сертификата нет, `scripts/mac-after-sign.js` подписывает приложение
+Когда сертификата нет, `scripts/mac-after-pack.js` подписывает приложение
 ad-hoc, то есть без сертификата, командой `codesign --sign -`. Это не
 формальность: подпись, которую оставляет линковщик, не запечатывает ресурсы
 бандла, `codesign --verify` на ней падает, и macOS называет такую сборку
@@ -454,6 +461,11 @@ ad-hoc, то есть без сертификата, командой `codesign 
 проходит, остаётся только предупреждение о неизвестном разработчике, а его
 человек снимает сам. Hardened runtime при ad-hoc не включается: он нужен для
 нотаризации, которой в этом случае всё равно не будет.
+
+Подпись сделана на шаге `afterPack`, а не `afterSign`: electron-builder зовёт
+`afterSign` только после настоящей подписи, а без сертификата подписи не
+происходит и хук молча пропускается. Нотаризация (`scripts/notarize.js`)
+осталась на `afterSign` — нотаризовать неподписанное нечего.
 
 Проверить подпись готовой сборки:
 
@@ -467,8 +479,8 @@ Requirement`. Вторая скажет `rejected` - так и должно бы
 
 ### Сборка для тестера на Mac
 
-Тестеру уходит один файл: `release/Protokol-1.0.0-arm64.dmg` для Apple Silicon
-или `release/Protokol-1.0.0-x64.dmg` для Intel. Внутри образа четыре элемента:
+Тестеру уходит один файл: `release/Protokol-1.0.1-arm64.dmg` для Apple Silicon
+или `release/Protokol-1.0.1-x64.dmg` для Intel. Внутри образа четыре элемента:
 приложение, ссылка на «Приложения», «Установить Протокол.command» и
 «Как установить.txt». Тексты лежат в `resources/mac`, состав окна образа - в
 `dmg.contents` в `electron-builder.yml`.
@@ -495,11 +507,11 @@ Requirement`. Вторая скажет `rejected` - так и должно бы
 Что проверить в образе перед отправкой:
 
 ```bash
-hdiutil attach release/Protokol-1.0.0-arm64.dmg -nobrowse
-ls "/Volumes/Протокол 1.0.0-arm64"
-file "/Volumes/Протокол 1.0.0-arm64/Протокол.app/Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node"
-PROTOKOL_INSTALL_DIR=/tmp/protokol-proba bash "/Volumes/Протокол 1.0.0-arm64/Установить Протокол.command"
-hdiutil detach "/Volumes/Протокол 1.0.0-arm64"
+hdiutil attach release/Protokol-1.0.1-arm64.dmg -nobrowse
+ls "/Volumes/Протокол 1.0.1-arm64"
+file "/Volumes/Протокол 1.0.1-arm64/Протокол.app/Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/darwin-arm64.node"
+PROTOKOL_INSTALL_DIR=/tmp/protokol-proba bash "/Volumes/Протокол 1.0.1-arm64/Установить Протокол.command"
+hdiutil detach "/Volumes/Протокол 1.0.1-arm64"
 ```
 
 `file` должен показать ту же архитектуру, что и у сборки: `arm64` для Apple
@@ -510,30 +522,25 @@ Silicon. Переменная `PROTOKOL_INSTALL_DIR` уводит установ
 ### Выпуск
 
 GitHub Actions на ветке собирает файлы и оставляет их артефактами запуска.
-На тег вида `v1.0.0` добавляется job «Выпуск»: он собирает четыре файла,
+На тег вида `v1.0.1` добавляется job «Выпуск»: он собирает четыре файла,
 считает `SHA256SUMS.txt` и создаёт **черновик** релиза. Опубликовать его
 должен человек, посмотрев на файлы.
 
-### Про better-sqlite3
+### SQLite в установщиках
 
-Модуль собирается дважды: под Electron и под системный node. Причина в том, что
-у них разный ABI, а юнит-тесты идут обычным node. Выбор нужного бинарника
-происходит в `src/main/db/connection.ts` по `process.versions.electron`.
-Делает это `scripts/rebuild-native.js`, он же `postinstall`.
+`better-sqlite3` включает готовые бинарники Node-API для поддерживаемых ОС
+и архитектур. Electron и тестовый Node.js используют один бинарник для своей
+платформы. Установщик хранит бинарники в `app.asar.unpacked`.
 
-Важно после сборки под macOS x64. Упаковщик пересобирает модуль под каждую
-архитектуру и оставляет в `node_modules` результат последнего прохода, поэтому
-после `npm run build:mac` и `npm run build:all` в дереве лежит x86_64-бинарник.
-На машине с Apple Silicon приложение с ним не запускается: `npm run dev` и e2e
-падают без окна, в выводе `incompatible architecture`. Лечится одной командой:
+## Учебная сдача и сопровождение
 
-```bash
-npm run rebuild
-```
-
-Юнит-тесты этого не замечают: они берут `build/Release-node`, который такой
-пересборкой не затрагивается. Если нужна только сборка под Apple Silicon,
-`npm run build:mac:arm64` не портит дерево вовсе.
+- [Отчёт по дисциплине «Промпт инжиниринг»](output/pdf/protokol-report.pdf).
+- [Запуск QA в Docker и Kubernetes](ops/README.md).
+- [Чек-лист приёмки](CHECKLIST.md).
+- Ошибки и предложения принимаются в [GitHub Issues](https://github.com/Olzhiro4ka/protokol/issues).
+  Прикладывайте версию, ОС, шаги воспроизведения и при необходимости
+  обезличенный фрагмент `data/app.log`. Полная база и рабочие документы
+  содержат данные организации и остаются у пользователя.
 
 ## Чего в проекте нет
 

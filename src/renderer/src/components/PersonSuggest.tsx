@@ -84,8 +84,12 @@ export function PersonSuggest({
   className = '',
   phrases
 }: PersonSuggestProps): JSX.Element {
-  const [people, setPeople] = useState<Person[]>([])
-  const [formulations, setFormulations] = useState<Phrase[]>([])
+  const [peopleResult, setPeopleResult] = useState<{ word: string; items: Person[] } | null>(null)
+  const [phraseResult, setPhraseResult] = useState<{
+    kind: PhraseKind
+    prefix: string
+    items: Phrase[]
+  } | null>(null)
   const [active, setActive] = useState(0)
   const [query, setQuery] = useState<{ word: string; start: number } | null>(null)
   const [phraseQuery, setPhraseQuery] = useState<{ text: string; start: number } | null>(null)
@@ -93,38 +97,34 @@ export function PersonSuggest({
   const [dismissed, setDismissed] = useState(false)
   const field = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null)
   const caretAfterInsert = useRef<number | null>(null)
+  const word = query?.word
+  const phrasePrefix = phraseQuery?.text
 
   useEffect(() => {
-    if (!query || dismissed) {
-      setPeople([])
-      return
-    }
+    if (!word || dismissed) return
     let cancelled = false
-    void api.people.suggest(query.word).then((found) => {
+    void api.people.suggest(word).then((items) => {
       if (cancelled) return
-      setPeople(found)
+      setPeopleResult({ word, items })
       setActive(0)
     })
     return () => {
       cancelled = true
     }
-  }, [query, dismissed])
+  }, [word, dismissed])
 
   useEffect(() => {
-    if (!phrases || !phraseQuery || dismissed) {
-      setFormulations([])
-      return
-    }
+    if (!phrases || !phrasePrefix || dismissed) return
     let cancelled = false
-    void api.phrases.suggest(phrases, phraseQuery.text).then((found) => {
+    void api.phrases.suggest(phrases, phrasePrefix).then((items) => {
       if (cancelled) return
-      setFormulations(found)
+      setPhraseResult({ kind: phrases, prefix: phrasePrefix, items })
       setActive(0)
     })
     return () => {
       cancelled = true
     }
-  }, [phrases, phraseQuery, dismissed])
+  }, [phrases, phrasePrefix, dismissed])
 
   // Каретка после подстановки ставится за вставленным именем, иначе она
   // прыгает в конец текста и человек дописывает не туда.
@@ -147,8 +147,8 @@ export function PersonSuggest({
   const close = (): void => {
     setQuery(null)
     setPhraseQuery(null)
-    setPeople([])
-    setFormulations([])
+    setPeopleResult(null)
+    setPhraseResult(null)
   }
 
   const insert = (start: number, length: number, text: string, trailingSpace: boolean): void => {
@@ -170,8 +170,17 @@ export function PersonSuggest({
     insert(phraseQuery.start, phraseQuery.text.length, phrase.text, false)
   }
 
-  const shownPeople = people
-  const shownPhrases = people.length > 0 ? [] : formulations
+  // Пока идёт новый запрос, прежние варианты не должны перехватывать Enter и Tab.
+  const shownPeople =
+    !dismissed && peopleResult && peopleResult.word === word ? peopleResult.items : []
+  const shownPhrases =
+    !dismissed &&
+    shownPeople.length === 0 &&
+    phraseResult &&
+    phraseResult.kind === phrases &&
+    phraseResult.prefix === phrasePrefix
+      ? phraseResult.items
+      : []
   const count = shownPeople.length + shownPhrases.length
 
   const choose = (index: number): void => {
@@ -198,8 +207,8 @@ export function PersonSuggest({
     } else if (event.key === 'Escape') {
       event.preventDefault()
       setDismissed(true)
-      setPeople([])
-      setFormulations([])
+      setPeopleResult(null)
+      setPhraseResult(null)
     }
   }
 
@@ -219,10 +228,7 @@ export function PersonSuggest({
     onClick: (event: React.MouseEvent<HTMLTextAreaElement | HTMLInputElement>) =>
       track(event.currentTarget),
     onKeyDown,
-    onBlur: () => {
-      setPeople([])
-      setFormulations([])
-    }
+    onBlur: close
   }
 
   return (
