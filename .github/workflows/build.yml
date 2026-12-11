@@ -28,7 +28,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Готовые бинарники SQLite и esbuild идут в пакетах npm.
+      - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test
@@ -47,10 +48,11 @@ jobs:
         with:
           cluster_name: protokol-ci
       - run: kind load docker-image protokol-qa:local --name protokol-ci
-      - run: kubectl apply -f ops/kubernetes/qa-job.yml
+      - id: qa
+        run: kubectl apply -f ops/kubernetes/qa-job.yml
       - run: kubectl logs -f job/protokol-qa --pod-running-timeout=3m
       - run: kubectl wait --for=condition=complete job/protokol-qa --timeout=45s
-      - if: failure()
+      - if: failure() && steps.qa.outcome == 'success'
         run: kubectl describe job protokol-qa
 
   windows:
@@ -63,7 +65,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # Пустой секрет всё равно приходит переменной с пустым значением, а
       # electron-builder видит объявленный CSC_LINK и ищет сертификат по пустому
       # пути: «not a file». Поэтому переменные подписи ставятся только тогда,
@@ -80,7 +82,7 @@ jobs:
           else
             echo 'Сертификата нет: установщик собирается без подписи.'
           fi
-          npx install-electron --no
+          node node_modules/electron/install.js
           npm run build
           npx electron-builder --win --x64 --config.electronDist=node_modules/electron/dist
       - uses: actions/upload-artifact@v4
@@ -108,7 +110,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       # Тот же принцип: нет секретов – нет подписи и нотаризации, но сборка
       # доходит до конца. Приложение в этом случае подписывается ad-hoc на шаге
       # afterPack, иначе macOS назовёт готовый DMG повреждённым.
@@ -130,7 +132,7 @@ jobs:
             export CSC_IDENTITY_AUTO_DISCOVERY=false
             echo 'Сертификата нет: подпись только ad-hoc, нотаризации не будет.'
           fi
-          npx install-electron --no
+          node node_modules/electron/install.js
           npm run build
           npx electron-builder --mac "dmg:${TARGET_ARCH}" --config.electronDist=node_modules/electron/dist
       - uses: actions/upload-artifact@v4

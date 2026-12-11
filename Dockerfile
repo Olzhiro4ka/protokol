@@ -11,7 +11,7 @@ WORKDIR /workspace
 RUN chown node:node /workspace
 USER node
 COPY --chown=node:node package*.json ./
-RUN npm ci && npx install-electron --no
+RUN npm ci --ignore-scripts && node node_modules/electron/install.js
 COPY --chown=node:node . .
 
 ENV CI=true

@@ -23,7 +23,7 @@ Word	библиотека docx
 Упаковка	electron-builder
 Команды
 bash
-npm ci          # установка из lock-файла, Node.js 22.14+ или 24+
+npm ci --ignore-scripts # установка из lock-файла, Node.js 22.14+ или 24+
 npm run dev          # запуск в режиме разработки с горячей перезагрузкой
 npm run seed         # заполнить базу демонстрационными данными (11 протоколов)
 npm run reset        # удалить папку data и начать с нуля
