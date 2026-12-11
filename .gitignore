@@ -7,5 +7,9 @@ data
 .DS_Store
 test-results
 playwright-report
-.claude/settings.local.json
+/.claude/
+/*.code-workspace
+/CLAUDE.md
+/licensing.md
+/logo-brief.md
 Протокол_ интерфейс и документ/
