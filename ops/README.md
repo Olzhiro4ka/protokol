@@ -26,7 +26,9 @@ p95 — значение, в которое укладывается 95% изм�
 
 ```bash
 kubectl apply -f ops/kubernetes/qa-job.yml
-kubectl logs -f job/protokol-qa --pod-running-timeout=3m
+kubectl wait --for=create pod -l app=protokol-qa --timeout=2m
+kubectl wait --for=condition=Ready pod -l app=protokol-qa --timeout=2m
+kubectl logs -f job/protokol-qa
 kubectl wait --for=condition=complete job/protokol-qa --timeout=15m
 ```
 

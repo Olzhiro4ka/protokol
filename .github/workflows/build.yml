@@ -50,10 +50,15 @@ jobs:
       - run: kind load docker-image protokol-qa:local --name protokol-ci
       - id: qa
         run: kubectl apply -f ops/kubernetes/qa-job.yml
-      - run: kubectl logs -f job/protokol-qa --pod-running-timeout=3m
+      - run: |
+          kubectl wait --for=create pod -l app=protokol-qa --timeout=2m
+          kubectl wait --for=condition=Ready pod -l app=protokol-qa --timeout=2m
+          kubectl logs -f job/protokol-qa
       - run: kubectl wait --for=condition=complete job/protokol-qa --timeout=45s
       - if: failure() && steps.qa.outcome == 'success'
-        run: kubectl describe job protokol-qa
+        run: |
+          kubectl describe job protokol-qa
+          kubectl describe pods -l app=protokol-qa
 
   windows:
     name: Windows
